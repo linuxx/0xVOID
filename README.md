@@ -15,7 +15,7 @@ A compact internet radio player for Windows, Linux and macOS with live track inf
 
 ### Windows
 
-Open `0xVOID-0.2.1.3950-win-x64.msi` to install for your account. Launch from the desktop or Start menu. For a [quiet installation](#windows-installer) use `/q`.
+Choose `0xVOID-0.2.1.3952-win-x64.msi` for Intel or AMD processors, or `0xVOID-0.2.1.3952-win-arm64.msi` for Windows on Arm. Open the MSI to install for your account. Launch from the desktop or Start menu. For a [quiet installation](#windows-installer) use `/q`.
 
 To run from source, open the folder containing `0xVOID.csproj` and double-click `Launch.cmd` or run `dotnet run -c Release` in PowerShell.
 
@@ -38,7 +38,7 @@ case "$(uname -m)" in
   aarch64) arch=arm64 ;;
 esac
 mkdir -p "$HOME/.local/opt"
-tar -xzf "0xVOID-0.2.1.3950-linux-$arch.tar.gz" -C "$HOME/.local/opt"
+tar -xzf "0xVOID-0.2.1.3952-linux-$arch.tar.gz" -C "$HOME/.local/opt"
 "$HOME/.local/opt/0xVOID/0xVOID"
 ```
 
@@ -150,19 +150,25 @@ Distribute the contents of `bin\Release\net10.0\win-x64\publish\` together. The 
 
 ### Windows installer
 
-The self-contained x64 MSI installs for the current user, creates Start menu and desktop shortcuts, and leaves radio settings intact on uninstall. Double-click the MSI or use a quiet installation from PowerShell:
+Each self-contained Windows MSI installs for the current user, creates Start menu and desktop shortcuts, and leaves radio settings intact on uninstall. Double-click the installer or run the command for your processor in PowerShell.
 
 ```powershell
-msiexec.exe /i ".\0xVOID-0.2.1.3950-win-x64.msi" /q /norestart
+# Intel or AMD
+msiexec.exe /i ".\0xVOID-0.2.1.3952-win-x64.msi" /q /norestart
+
+# Windows on Arm
+msiexec.exe /i ".\0xVOID-0.2.1.3952-win-arm64.msi" /q /norestart
 ```
 
 To build the installer from source, use PowerShell 7 on Windows with the .NET SDK and WiX 4. Run these commands from the repository root:
 
 ```powershell
 dotnet tool install wix --tool-path .\obj\tools --version 4.0.6 --allow-roll-forward
-.\installer\Build.ps1 -Wix (Resolve-Path .\obj\tools\wix.exe).Path
+$wix = (Resolve-Path .\obj\tools\wix.exe).Path
+.\installer\Build.ps1 -Arch x64 -Wix $wix
+.\installer\Build.ps1 -Arch arm64 -Wix $wix
 ```
 
-The result is in `bin\installer`. Add `-NextBuild` to the script invocation to increment the fourth version field and save it to the project after packaging. Windows Installer compares only the first three fields for upgrades, so install builds of the same release in ascending order.
+Both packages are in `bin\installer`. To advance the build number for both architectures, pass `-NextBuild` on the first invocation only. Windows Installer compares only the first three fields for upgrades, so install builds of the same release in ascending order.
 
 
