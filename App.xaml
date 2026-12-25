@@ -1,7 +1,0 @@
-<Application x:Class="_0xVOID.App"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Startup="StartPlayer">
-    <Application.Resources/>
-</Application>
-

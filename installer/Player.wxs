@@ -1,0 +1,39 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="0xVOID" Manufacturer="linuxx" Version="$(Version)"
+           UpgradeCode="201CC773-B523-4615-92F2-4048D8F3E58E" Scope="perUser" InstallerVersion="500">
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer release of 0xVOID is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="none" />
+    <Icon Id="Player.ico" SourceFile="0xVOID.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="Player.ico"/>
+    <Property Id="ARPNOMODIFY" Value="1"/>
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="0xVOID">
+          <Component Id="Player" Guid="3D78A4E2-08BF-47C0-8C86-265D346A0E25">
+            <File Id="PlayerExe" Source="obj\package\publish\0xVOID.exe"/>
+            <File Id="License" Source="LICENSE" Name="LICENSE.txt"/>
+            <RegistryValue Root="HKCU" Key="Software\linuxx\0xVOID" Name="Version" Type="string" Value="[ProductVersion]" KeyPath="yes"/>
+            <RemoveFolder Id="CleanApp" On="uninstall"/>
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenu" Guid="7E62C233-E90A-4FB7-8C52-A294BC044A76">
+        <Shortcut Id="LaunchPlayer" Name="0xVOID" Target="[#PlayerExe]" WorkingDirectory="INSTALLFOLDER" Icon="Player.ico" Description="0xVOID internet radio"/>
+        <RegistryValue Root="HKCU" Key="Software\linuxx\0xVOID" Name="Shortcut" Type="integer" Value="1" KeyPath="yes"/>
+      </Component>
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder">
+      <Component Id="Desktop" Guid="7927B727-7414-4FAF-BDAC-DB0BFDC6F3F9">
+        <Shortcut Id="DesktopPlayer" Name="0xVOID" Target="[#PlayerExe]" WorkingDirectory="INSTALLFOLDER" Icon="Player.ico" Description="0xVOID internet radio"/>
+        <RegistryValue Root="HKCU" Key="Software\linuxx\0xVOID" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes"/>
+      </Component>
+    </StandardDirectory>
+    <Feature Id="PlayerFeature" Title="0xVOID" Level="1">
+      <ComponentRef Id="Player"/>
+      <ComponentRef Id="StartMenu"/>
+      <ComponentRef Id="Desktop"/>
+    </Feature>
+  </Package>
+</Wix>

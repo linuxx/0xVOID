@@ -6,3 +6,8 @@ obj/
 .DS_Store
 Thumbs.db
 settings.json
+
+/installers/
+*.msi
+*.wixpdb
+*.tar.gz

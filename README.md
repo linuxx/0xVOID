@@ -1,6 +1,6 @@
 # 0xVOID
 
-A compact Windows internet radio player with live track information, six color palettes and audio-reactive visuals. Tune in by station number, pin the player above other windows, or hide the visualizer for a 390 × 130 player.
+A compact internet radio player for Windows, Linux and macOS with live track information, six color palettes and audio-reactive visuals. Tune in by station number, pin the player above other windows, or hide the visualizer for a compact player.
 
 <p>
   <img src="screenshots/spectrum.png" width="390" alt="Phosphor spectrum with 32 frequency bands and peak markers">
@@ -11,48 +11,65 @@ A compact Windows internet radio player with live track information, six color p
 
 ## Install and run
 
-0xVOID uses [WPF](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/overview/) and the Windows ACM MP3 decoder. **The player runs on Windows.** Linux and macOS can build a Windows package or run it inside a Windows virtual machine.
+**0.2.0 · build 3949** uses one .NET 10 project for all three platforms. Avalonia draws the interface, NLayer decodes MP3, NAudio.Core processes the signal and SDL2 drives audio output. The self-contained builds include .NET. Source builds require the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10) and a network connection for the first NuGet restore.
 
 ### Windows
 
-1. Download the project ZIP and extract it, or clone the repository.
-2. Install the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10) for Windows. With WinGet, run `winget install Microsoft.DotNet.SDK.10` and open a new terminal.
-3. Open the folder containing `0xVOID.csproj`. Double-click `Launch.cmd` or run the following in PowerShell.
+Open `0xVOID-0.2.0.3949-win-x64.msi` to install for your account. Launch from the desktop or Start menu. For a [quiet installation](#windows-installer) use `/q`.
 
-```powershell
-dotnet run
-```
-
-The first build restores NAudio from NuGet. If you already have a self-contained Windows build, extract the whole publish folder and run `0xVOID.exe` directly. No SDK is needed for that build.
+To run from source, open the folder containing `0xVOID.csproj` and double-click `Launch.cmd` or run `dotnet run -c Release` in PowerShell.
 
 ### Linux
 
-To play radio, open a Windows VM with audio output and networking enabled. Copy the project into the guest and follow the Windows steps. To build a Windows x64 package from the Linux host, install the [.NET 10 SDK for Linux](https://learn.microsoft.com/en-us/dotnet/core/install/linux), open a terminal in the project folder and run:
+Use a glibc desktop with X11 or XWayland and working audio. Choose `linux-x64` for x86_64 or `linux-arm64` for aarch64. On Ubuntu/Debian, install the desktop libraries if missing:
 
 ```bash
-dotnet publish 0xVOID.csproj -c Release -r win-x64 --self-contained true -p:EnableWindowsTargeting=true
+sudo apt update
+sudo apt install libx11-6 libxext6 libxrandr2 libxrender1 libxcursor1 libxi6 libice6 libsm6 libfontconfig1 libpulse0 libicu-dev fonts-dejavu-core
 ```
 
-Copy the entire `bin/Release/net10.0-windows/win-x64/publish/` directory to Windows and launch `0xVOID.exe` there.
+From the folder containing your archive:
+
+```bash
+case "$(uname -m)" in
+  x86_64) arch=x64 ;;
+  aarch64) arch=arm64 ;;
+esac
+mkdir -p "$HOME/.local/opt"
+tar -xzf "0xVOID-0.2.0.3949-linux-$arch.tar.gz" -C "$HOME/.local/opt"
+"$HOME/.local/opt/0xVOID/0xVOID"
+```
+
+To run from source, install the [.NET SDK for Linux](https://learn.microsoft.com/en-us/dotnet/core/install/linux) and run `dotnet run -c Release` from the project folder. To create a portable folder for the current machine, run `sh installer/build-unix.sh`. The script prints the path to the launcher. Keep its adjacent files together.
+
+For troubleshooting, check `echo "$DISPLAY"` in a desktop terminal, confirm PulseAudio or PipeWire Pulse is running and review the [Avalonia Linux requirements](https://docs.avaloniaui.net/docs/deployment/linux).
 
 ### macOS
 
-Use a Windows VM with sound and networking enabled for playback. On Apple silicon, use a Windows 11 Arm guest. Follow the Windows steps inside the guest, or install the [.NET 10 SDK for macOS](https://learn.microsoft.com/en-us/dotnet/core/install/macos) on the host and build for the guest from Terminal:
+Install the [.NET 10 SDK for macOS](https://learn.microsoft.com/en-us/dotnet/core/install/macos) for Apple silicon (Arm64) or Intel (x64). To start the player from source, open Terminal in the folder containing `0xVOID.csproj` and run:
 
 ```bash
-dotnet publish 0xVOID.csproj -c Release -r win-arm64 --self-contained true -p:EnableWindowsTargeting=true
+dotnet run -c Release
 ```
 
-Copy `bin/Release/net10.0-windows/win-arm64/publish/` to the guest and run `0xVOID.exe`. For an Intel Windows guest replace `win-arm64` with `win-x64` in both places. [Windows targeting](https://learn.microsoft.com/en-us/dotnet/core/tools/sdk-errors/netsdk1100) enables cross-compilation only. Native Linux and macOS playback is unavailable.
+To make a double-clickable application, quit the player and run:
 
+```bash
+sh installer/build-unix.sh
+```
+
+The script detects the processor, creates `0xVOID.app` in `bin/packages/osx-arm64/` or `bin/packages/osx-x64/` and prints an `open` command. Drag the app to Applications to keep it.
+
+For a prebuilt archive, extract the `osx-arm64` (Apple silicon) or `osx-x64` (Intel) download in Finder and open `0xVOID.app`. These preview bundles have not been tested on Mac hardware or notarized. If macOS blocks a download, use the local source build above. See [Avalonia macOS deployment](https://docs.avaloniaui.net/docs/deployment/macos) for distribution signing requirements.
 ## Command line
 
 Station numbers match the playlist on this computer. They start at **1**. A fresh install has nine presets. Custom stations follow in the order you add them. Run the list command to check the numbers before creating a shortcut.
 
 ```powershell
-# From the source folder
+# Windows launcher
 .\Launch.cmd --list
 .\Launch.cmd --station 2
+# From source on any supported OS
 dotnet run -- -s 03
 
 # From a published folder
@@ -72,7 +89,7 @@ For a Windows shortcut, set **Target** to a command such as `"C:\Apps\0xVOID\0xV
 
 ## Keyboard shortcuts
 
-Shortcuts apply while 0xVOID has focus. Text fields keep their standard editing keys.
+Shortcuts apply while 0xVOID has focus. macOS also accepts Command in place of Ctrl when the combination is available. Text fields keep their standard editing keys.
 
 | Keys | Action |
 | --- | --- |
@@ -103,9 +120,9 @@ Shortcuts apply while 0xVOID has focus. Text fields keep their standard editing 
 
 Waterfall highlights transients and fades older rows. Terrain stacks 18 frequency profiles with the newest ridge in front.
 
-Oscilloscope keeps the live waveform sharp and fades up to five blurred traces behind it in the active palette. Switching modes or stopping playback clears the echoes.
+Oscilloscope keeps the live waveform sharp and fades up to twelve earlier traces behind it in the active palette. Switching modes or stopping playback clears the echoes.
 
-The screenshots use a local test stream called Signal Lab to drive the visualizers. It is not a bundled station.
+The screenshots use a local test stream called Signal Lab to drive the visualizers. It is not a bundled station. Neo uses custom mirrored strokes so it works without Japanese fonts.
 
 ## Listening and customization
 
@@ -113,7 +130,7 @@ The screenshots use a local test stream called Signal Lab to drive the visualize
 - Choose **+ Add Stream** and paste a direct HTTP or HTTPS MP3 stream URL. AAC, HLS, playlist files and station web pages are unsupported.
 - When available, ICY metadata appears below the station name. Hover for the full text. Pause disconnects and Play returns to the live feed.
 - The gear opens Settings. Choose a palette, set inactive opacity from 20% to 100%, or boost bass by up to 12 dB. **None** hides the visualizer and skips FFT analysis.
-- Stations, favorites and preferences are saved in `%LOCALAPPDATA%\0xVOID\settings.json`. Close the app before backing up or restoring this file. Keep it private if stream URLs contain tokens.
+- Stations, favorites and preferences live in `0xVOID/settings.json` under local application data. Windows uses `%LOCALAPPDATA%`, Linux typically uses `~/.local/share` and macOS uses `~/Library/Application Support`. Close the app before backing up or restoring this file. Keep it private if stream URLs contain tokens.
 - If a connection stalls, the player retries after 2, 4, 8, 16 and 32 seconds. Press Play to try again after the last failure. If a station returns an error or an access announcement, check the broadcaster’s current external-player links.
 
 ## Build a Windows release
@@ -125,6 +142,25 @@ dotnet build -c Release
 dotnet publish 0xVOID.csproj -c Release -r win-x64 --self-contained true
 ```
 
-Distribute the contents of `bin\Release\net10.0-windows\win-x64\publish\` together. The source repository includes the icon and screenshots. Generated `bin` and `obj` folders are ignored.
+Distribute the contents of `bin\Release\net10.0\win-x64\publish\` together. The source repository includes the icon and screenshots. Generated `bin` and `obj` folders are ignored.
+
+
+
+### Windows installer
+
+The self-contained x64 MSI installs for the current user, creates Start menu and desktop shortcuts, and leaves radio settings intact on uninstall. Double-click the MSI or use a quiet installation from PowerShell:
+
+```powershell
+msiexec.exe /i ".\0xVOID-0.2.0.3949-win-x64.msi" /q /norestart
+```
+
+To build the installer from source, use PowerShell 7 on Windows with the .NET SDK and WiX 4. Run these commands from the repository root:
+
+```powershell
+dotnet tool install wix --tool-path .\obj\tools --version 4.0.6 --allow-roll-forward
+.\installer\Build.ps1 -Wix (Resolve-Path .\obj\tools\wix.exe).Path
+```
+
+The result is in `bin\installer`. Add `-NextBuild` to the script invocation to increment the fourth version field and save it to the project after packaging. Windows Installer compares only the first three fields for upgrades, so install builds of the same release in ascending order.
 
 

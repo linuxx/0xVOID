@@ -15,7 +15,7 @@ internal sealed class Radio
     public volatile int BassBoost;
     public volatile bool Visualize = true;
     public volatile AudioFrame? Frame;
-    public required Action<string,string?> Status;
+    public required Action<string, string?> Status;
     public required Action<string> Track;
 
     public async Task Run(string url, CancellationToken token)
@@ -41,7 +41,8 @@ internal sealed class Radio
                     OperationCanceledException => "Stream timed out",
                     EndOfStreamException => "Stream ended",
                     InvalidDataException => "Invalid MP3 stream",
-                    NAudio.MmException => "Audio device or codec error",
+                    AudioException => "Audio output error",
+                    DllNotFoundException => "Missing native audio library",
                     _ => "Playback interrupted"
                 };
                 if (++failures > 5)
@@ -60,7 +61,7 @@ internal sealed class Radio
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         request.Headers.Add("Icy-MetaData", "1");
-        request.Headers.UserAgent.ParseAdd("0xVOID/0.2");
+        request.Headers.UserAgent.ParseAdd($"0xVOID/{App.PlayerVersion}");
         using var response = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
         response.EnsureSuccessStatusCode();
         int interval = 0;
@@ -72,18 +73,15 @@ internal sealed class Radio
         var frame = Next(); source.FoundFrame = true;
         var format = new Mp3WaveFormat(frame.SampleRate, frame.ChannelMode == ChannelMode.Mono ? 1 : 2,
                                       frame.FrameLength, frame.BitRate);
-        using var decoder = new AcmMp3FrameDecompressor(format);
+        using var decoder = new NLayer.NAudioSupport.Mp3FrameDecompressor(format);
         var queue = new BufferedWaveProvider(decoder.OutputFormat);
-        using var output = new WaveOutEvent { DesiredLatency = 150 };
-        Exception? stopped = null;
-        output.PlaybackStopped += (_, e) => Volatile.Write(ref stopped, e.Exception ?? new IOException("Output stopped"));
-        output.Init(new Analyzer(queue.ToSampleProvider(), this));
+        using var output = new AudioOutput(new Analyzer(queue.ToSampleProvider(), this));
         var pcm = new byte[32768];
         bool live = false;
         while (true)
         {
             token.ThrowIfCancellationRequested();
-            if (Volatile.Read(ref stopped) is Exception error) throw error;
+            output.Check();
             int count = decoder.DecompressFrame(frame, pcm, 0);
             queue.AddSamples(pcm, 0, count);
             if (!live && queue.BufferedDuration.TotalSeconds >= .6)
@@ -93,8 +91,11 @@ internal sealed class Radio
                 started();
                 Status("PLAYING", null);
             }
-            while (queue.BufferedDuration.TotalSeconds > 1.2 && Volatile.Read(ref stopped) == null)
+            while (queue.BufferedDuration.TotalSeconds > 1.2)
+            {
+                output.Check();
                 await Task.Delay(40, token);
+            }
             frame = Next();
         }
     }
@@ -124,13 +125,13 @@ internal sealed class Radio
                 float sum = 0;
                 for (int c = 0; c < channels; c++)
                 {
-                    float dry = buffer[i+c];
+                    float dry = buffer[i + c];
                     float sample = dry + mix * (shelf[c].Transform(dry) - dry);
                     sum += sample;
                     float output = sample * gain;
                     if (mix > .0001f && Math.Abs(output) > .9f)
                         output = MathF.CopySign(.9f + .1f * MathF.Tanh((Math.Abs(output) - .9f) * 10), output);
-                    buffer[i+c] = output;
+                    buffer[i + c] = output;
                 }
                 if (!visualize) continue;
                 samples[index] = sum / channels;
@@ -144,7 +145,7 @@ internal sealed class Radio
                     double hz = k * WaveFormat.SampleRate / 2048.0;
                     int band = Math.Clamp((int)(Math.Log(1 + hz / 150) * 32 / Math.Log(1 + 20000.0 / 150)), 0, 31);
                     var b = bins[k];
-                    levels[band] += b.X*b.X + b.Y*b.Y;
+                    levels[band] += b.X * b.X + b.Y * b.Y;
                 }
                 for (int j = 0; j < levels.Length; j++)
                     levels[j] = Math.Clamp((10 * Math.Log10(levels[j] + 1e-12) + 78) * 1.4, 0, 100);
@@ -201,7 +202,7 @@ internal sealed class IcyStream(Stream raw, int interval, Action<string> track, 
             input.ReadExactlyAsync(size, timeout.Token).AsTask().GetAwaiter().GetResult();
             if (size[0] > 0)
             {
-                var bytes = new byte[size[0]*16];
+                var bytes = new byte[size[0] * 16];
                 input.ReadExactlyAsync(bytes, timeout.Token).AsTask().GetAwaiter().GetResult();
                 string data = Encoding.UTF8.GetString(bytes);
                 if (data.Contains('\uFFFD')) data = Encoding.Latin1.GetString(bytes);
@@ -216,7 +217,7 @@ internal sealed class IcyStream(Stream raw, int interval, Action<string> track, 
             remaining = blockSize;
         }
         if (blockSize > 0) count = Math.Min(count, remaining);
-        int n = input.ReadAsync(buffer.AsMemory(offset,count), timeout.Token).AsTask().GetAwaiter().GetResult();
+        int n = input.ReadAsync(buffer.AsMemory(offset, count), timeout.Token).AsTask().GetAwaiter().GetResult();
         if (blockSize > 0) remaining -= n;
         position += n;
         return n;
@@ -228,11 +229,13 @@ internal sealed class IcyStream(Stream raw, int interval, Action<string> track, 
     public override bool CanRead => true;
     public override bool CanWrite => false;
     public override long Length => throw new NotSupportedException();
-    public override void Flush() {}
+    public override void Flush() { }
     public override void SetLength(long value) => throw new NotSupportedException();
     public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
     public override void Write(byte[] b, int o, int n) => throw new NotSupportedException();
 }
+
+
 
 
 
