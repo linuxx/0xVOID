@@ -3,7 +3,7 @@
     <OutputType>WinExe</OutputType>
     <ApplicationIcon>0xVOID.ico</ApplicationIcon>
     <Company>linuxx</Company>
-    <BuildNumber>3950</BuildNumber>
+    <BuildNumber>3952</BuildNumber>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>

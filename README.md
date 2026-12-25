@@ -11,7 +11,7 @@ A compact internet radio player for Windows, Linux and macOS with live track inf
 
 ## Install and run
 
-**0.2.1 · build 3950** uses one .NET 10 project for all three platforms. Avalonia draws the interface, NLayer decodes MP3, NAudio.Core processes the signal and SDL2 drives audio output. The self-contained builds include .NET. Source builds require the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10) and a network connection for the first NuGet restore.
+**0.2.1 · build 3952** uses one .NET 10 project for all three platforms. Avalonia draws the interface, NLayer decodes MP3, NAudio.Core processes the signal and SDL2 drives audio output. The self-contained builds include .NET. Source builds require the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10) and a network connection for the first NuGet restore.
 
 ### Windows
 
@@ -28,7 +28,9 @@ sudo apt update
 sudo apt install libx11-6 libxext6 libxrandr2 libxrender1 libxcursor1 libxi6 libice6 libsm6 libfontconfig1 libpulse0 libicu-dev fonts-dejavu-core
 ```
 
-From the folder containing your archive:
+For Debian, Ubuntu or Linux Mint, run `sudo apt install ./0xVOID-0.2.1.3952-linux-amd64.deb` from the download folder. Substitute `arm64` for `amd64` on Arm. Launch 0xVOID from the application menu.
+
+For the portable archive, run the following from the download folder:
 
 ```bash
 case "$(uname -m)" in
