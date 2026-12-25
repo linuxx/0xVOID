@@ -11,11 +11,11 @@ A compact internet radio player for Windows, Linux and macOS with live track inf
 
 ## Install and run
 
-**0.2.0 · build 3949** uses one .NET 10 project for all three platforms. Avalonia draws the interface, NLayer decodes MP3, NAudio.Core processes the signal and SDL2 drives audio output. The self-contained builds include .NET. Source builds require the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10) and a network connection for the first NuGet restore.
+**0.2.1 · build 3950** uses one .NET 10 project for all three platforms. Avalonia draws the interface, NLayer decodes MP3, NAudio.Core processes the signal and SDL2 drives audio output. The self-contained builds include .NET. Source builds require the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10) and a network connection for the first NuGet restore.
 
 ### Windows
 
-Open `0xVOID-0.2.0.3949-win-x64.msi` to install for your account. Launch from the desktop or Start menu. For a [quiet installation](#windows-installer) use `/q`.
+Open `0xVOID-0.2.1.3950-win-x64.msi` to install for your account. Launch from the desktop or Start menu. For a [quiet installation](#windows-installer) use `/q`.
 
 To run from source, open the folder containing `0xVOID.csproj` and double-click `Launch.cmd` or run `dotnet run -c Release` in PowerShell.
 
@@ -36,7 +36,7 @@ case "$(uname -m)" in
   aarch64) arch=arm64 ;;
 esac
 mkdir -p "$HOME/.local/opt"
-tar -xzf "0xVOID-0.2.0.3949-linux-$arch.tar.gz" -C "$HOME/.local/opt"
+tar -xzf "0xVOID-0.2.1.3950-linux-$arch.tar.gz" -C "$HOME/.local/opt"
 "$HOME/.local/opt/0xVOID/0xVOID"
 ```
 
@@ -63,7 +63,7 @@ The script detects the processor, creates `0xVOID.app` in `bin/packages/osx-arm6
 For a prebuilt archive, extract the `osx-arm64` (Apple silicon) or `osx-x64` (Intel) download in Finder and open `0xVOID.app`. These preview bundles have not been tested on Mac hardware or notarized. If macOS blocks a download, use the local source build above. See [Avalonia macOS deployment](https://docs.avaloniaui.net/docs/deployment/macos) for distribution signing requirements.
 ## Command line
 
-Station numbers match the playlist on this computer. They start at **1**. A fresh install has nine presets. Custom stations follow in the order you add them. Run the list command to check the numbers before creating a shortcut.
+Station numbers match the playlist on this computer. They start at **1**. A fresh install has 40 presets. Upgrades append missing presets after your existing entries and preserve favorites and custom stations. Run the list command to check the numbers before creating a shortcut.
 
 ```powershell
 # Windows launcher
@@ -151,7 +151,7 @@ Distribute the contents of `bin\Release\net10.0\win-x64\publish\` together. The 
 The self-contained x64 MSI installs for the current user, creates Start menu and desktop shortcuts, and leaves radio settings intact on uninstall. Double-click the MSI or use a quiet installation from PowerShell:
 
 ```powershell
-msiexec.exe /i ".\0xVOID-0.2.0.3949-win-x64.msi" /q /norestart
+msiexec.exe /i ".\0xVOID-0.2.1.3950-win-x64.msi" /q /norestart
 ```
 
 To build the installer from source, use PowerShell 7 on Windows with the .NET SDK and WiX 4. Run these commands from the repository root:

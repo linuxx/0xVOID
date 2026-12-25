@@ -102,6 +102,13 @@ public static class StationStore
                             if (replacements.TryGetValue(station.Url, out var url))
                                 station.Url = url;
                         }
+                        // Append missing presets so existing numbers and favorites survive upgrades.
+                        var known = settings.Stations.Select(s => s.Url).ToHashSet(StringComparer.Ordinal);
+                        foreach (var preset in Presets())
+                        {
+                            if (known.Add(preset.Url))
+                                settings.Stations.Add(preset);
+                        }
                         return settings;
                     }
                 }
@@ -129,7 +136,7 @@ public static class StationStore
         }
     }
 
-    // These are the user's existing M3U station URLs, stored as metadata.
+    // Keep the original station numbering stable across platforms.
     private static List<Station> Presets() => new()
     {
         new() { Name = "SomaFM DEF CON Radio", Genre = "Underground electronic", Url = "https://ice.somafm.com/defcon-128-mp3" },
@@ -140,7 +147,38 @@ public static class StationStore
         new() { Name = "FreeCodeCamp Radio", Genre = "Focus music", Url = "https://coderadio-admin-v2.freecodecamp.org/listen/coderadio/radio.mp3" },
         new() { Name = "SomaFM Vaporwaves", Genre = "Vaporwave", Url = "https://ice.somafm.com/vaporwaves-128-mp3" },
         new() { Name = "SomaFM The Trip", Genre = "Progressive", Url = "https://ice.somafm.com/thetrip-128-mp3" },
-        new() { Name = "SomaFM Space Station", Genre = "Ambient", Url = "https://ice.somafm.com/spacestation-128-mp3" }
+        new() { Name = "SomaFM Space Station", Genre = "Ambient", Url = "https://ice.somafm.com/spacestation-128-mp3" },
+        new() { Name = "SomaFM Groove Salad Classic", Genre = "Classic chillout", Url = "https://ice.somafm.com/gsclassic-128-mp3" },
+        new() { Name = "SomaFM Groove Salad 2", Genre = "Chillout", Url = "https://ice.somafm.com/groovesalad2-256-mp3" },
+        new() { Name = "SomaFM Lush", Genre = "Vocal electronica", Url = "https://ice.somafm.com/lush-128-mp3" },
+        new() { Name = "SomaFM cliqhop idm", Genre = "IDM", Url = "https://ice.somafm.com/cliqhop-256-mp3" },
+        new() { Name = "SomaFM Dub Step Beyond", Genre = "Dubstep", Url = "https://ice.somafm.com/dubstep-256-mp3" },
+        new() { Name = "SomaFM Digitalis", Genre = "Electronic rock", Url = "https://ice.somafm.com/digitalis-256-mp3" },
+        new() { Name = "SomaFM Deep Space One", Genre = "Space ambient", Url = "https://ice.somafm.com/deepspaceone-128-mp3" },
+        new() { Name = "SomaFM The Dark Zone", Genre = "Dark ambient", Url = "https://ice.somafm.com/darkzone-256-mp3" },
+        new() { Name = "SomaFM Drone Zone", Genre = "Ambient drone", Url = "https://ice.somafm.com/dronezone-256-mp3" },
+        new() { Name = "SomaFM Synphaera Radio", Genre = "Space music", Url = "https://ice.somafm.com/synphaera-256-mp3" },
+        new() { Name = "SomaFM Mission Control", Genre = "Ambient and NASA", Url = "https://ice.somafm.com/missioncontrol-128-mp3" },
+        new() { Name = "SomaFM Underground 80s", Genre = "Synthpop", Url = "https://ice.somafm.com/u80s-256-mp3" },
+        new() { Name = "SomaFM PopTron", Genre = "Electropop", Url = "https://ice.somafm.com/poptron-128-mp3" },
+        new() { Name = "SomaFM Secret Agent", Genre = "Spy lounge", Url = "https://ice.somafm.com/secretagent-128-mp3" },
+        new() { Name = "SomaFM Sonic Universe", Genre = "Nu jazz", Url = "https://ice.somafm.com/sonicuniverse-256-mp3" },
+        new() { Name = "SomaFM Suburbs of Goa", Genre = "Asian fusion", Url = "https://ice.somafm.com/suburbsofgoa-128-mp3" },
+        new() { Name = "SomaFM Indie Pop Rocks!", Genre = "Indie rock", Url = "https://ice.somafm.com/indiepop-128-mp3" },
+        new() { Name = "SomaFM Metal Detector", Genre = "Metal", Url = "https://ice.somafm.com/metal-128-mp3" },
+        new() { Name = "SomaFM Heavyweight Reggae", Genre = "Reggae", Url = "https://ice.somafm.com/reggae-256-mp3" },
+        new() { Name = "SomaFM Seven Inch Soul", Genre = "Vintage soul", Url = "https://ice.somafm.com/7soul-128-mp3" },
+        new() { Name = "Liberty Lo-fi Beats", Genre = "Lo-fi", Url = "http://65.108.98.93:8341/stream" },
+        new() { Name = "Radio Psybr Lo Fi", Genre = "Lo-fi", Url = "http://psybrazil.com.br:8000/lofi" },
+        new() { Name = "Sitio Lounge", Genre = "Lounge", Url = "http://a12.asurahosting.com:7800/radio.mp3" },
+        new() { Name = "Ambient Sleeping Pill", Genre = "Ambient", Url = "https://radio.stereoscenic.com:443/asp-s" },
+        new() { Name = "Psyndora Chillout", Genre = "Chillout", Url = "http://cast.magicstreams.gr:9125/stream" },
+        new() { Name = "psyradio * fm - chillout", Genre = "Chillout", Url = "http://65.109.32.21:8020/stream" },
+        new() { Name = "1Mix Radio Trance Stream", Genre = "Trance", Url = "http://51.15.177.152:8000/320b" },
+        new() { Name = "TRANCE - EDM - AH.FM", Genre = "Trance", Url = "http://nl.ah.fm:8000/live" },
+        new() { Name = "Psyndora Psytrance", Genre = "Psytrance", Url = "http://cast.magicstreams.gr:9111/stream" },
+        new() { Name = "DnBRadio.com", Genre = "Drum and bass", Url = "http://144.76.61.16:8000/dnbradio_main.mp3" },
+        new() { Name = "Energy1058", Genre = "Drum and bass", Url = "http://176.9.104.253:8590/stream" },
     };
 }
 
