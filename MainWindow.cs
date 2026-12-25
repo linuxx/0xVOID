@@ -127,7 +127,7 @@ internal sealed partial class MainWindow : Window
             Width = 13, Height = 13,
             Data = Geometry.Parse("F0 M 9,1 L 11,1 12,3 14,4 16,3 17,4 16,6 17,8 19,9 19,11 17,12 16,14 17,16 16,17 14,16 12,17 11,19 9,19 8,17 6,16 4,17 3,16 4,14 3,12 1,11 1,9 3,8 4,6 3,4 4,3 6,4 8,3 Z M 10,5 A 5,5 0 1 0 10,15 A 5,5 0 1 0 10,5 Z")
         };
-        gear = Btn(gearIcon, "Settings", ToggleOptions, 26, true);
+        gear = Btn(null!, "Settings", ToggleOptions, 26, true);
         gear.Template = new Avalonia.Controls.Templates.FuncControlTemplate<Button>((button, _) =>
             new Border { Background = Brushes.Transparent, Child = gearIcon });
         gear.PointerEntered += (_, _) => gearIcon.Foreground = accent;
